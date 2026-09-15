@@ -3,7 +3,7 @@ from homeassistant.helpers.entity import DeviceInfo
 
 from .const import REG_POWER_CONTROL, POWER_ON, POWER_OFF, DOMAIN
 from .coordinator import JAFVoltageRegulatorCoordinator
-from .translations_helper import apply_entity_name
+from .translations_helper import apply_entity_name, object_id_key
 
 class JAFPowerSwitch(SwitchEntity):
     _attr_has_entity_name = True
@@ -22,7 +22,7 @@ class JAFPowerSwitch(SwitchEntity):
         # Keep the entity_id stable and English regardless of the display
         # language (_attr_name, when set, would otherwise be slugified into
         # the entity_id too — see JAFBaseNumber for the full explanation).
-        return self._key
+        return object_id_key("switch", self._key)
 
     def _read_state(self) -> bool:
         value = self.coordinator.registers.get(REG_POWER_CONTROL, POWER_OFF)

@@ -13,6 +13,8 @@ import logging
 from functools import lru_cache
 from pathlib import Path
 
+from homeassistant.util import slugify
+
 from .const import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
 
 _LOGGER = logging.getLogger(__name__)
@@ -67,6 +69,23 @@ def get_state_label(language: str, key: str, value) -> str | None:
         return data["state"][key][str(value)]
     except (KeyError, TypeError):
         return None
+
+
+def object_id_key(platform: str, key: str) -> str:
+    """Stable, English-based entity_id suffix for a given entity key.
+
+    Home Assistant's own translation_key machinery derives entity_id from
+    the *English* entity name, regardless of the viewing user's language —
+    that's what kept e.g. "current_temp" as entity_id "current_temperature"
+    (from the English "Current Temperature") before this integration offered
+    a language override. Overriding suggested_object_id (see apply_entity_name)
+    bypasses that machinery entirely, so this reproduces it manually: always
+    resolve the English name and slugify it, never the raw technical key
+    (which is often abbreviated, e.g. "temp_low_limit") and never the
+    currently-configured display language.
+    """
+    name = get_entity_name(_FALLBACK_LANGUAGE, platform, key)
+    return slugify(name) if name else key
 
 
 def apply_entity_name(entity, coordinator, platform: str, key: str) -> None:

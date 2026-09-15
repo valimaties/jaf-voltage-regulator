@@ -4,7 +4,7 @@ from homeassistant.components.button import ButtonEntity
 from homeassistant.helpers.entity import DeviceInfo
 
 from .const import DOMAIN, REG_RESET, REG_RESET_VALUE
-from .translations_helper import apply_entity_name
+from .translations_helper import apply_entity_name, object_id_key
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ class ResetButton(ButtonEntity):
         # Keep the entity_id stable and English regardless of the display
         # language (_attr_name, when set, would otherwise be slugified into
         # the entity_id too — see JAFBaseNumber for the full explanation).
-        return self._key
+        return object_id_key("button", self._key)
 
     @property
     def available(self):
@@ -91,7 +91,7 @@ class ResumeTemperatureControlButton(ButtonEntity):
         # Keep the entity_id stable and English regardless of the display
         # language (_attr_name, when set, would otherwise be slugified into
         # the entity_id too — see JAFBaseNumber for the full explanation).
-        return self._key
+        return object_id_key("button", self._key)
 
     @property
     def available(self):

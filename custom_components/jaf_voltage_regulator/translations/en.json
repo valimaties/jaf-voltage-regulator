@@ -65,7 +65,7 @@
         },
         "button": {
             "reset": {
-                "name": "Restart device"
+                "name": "Reset"
             },
             "resume_temperature_control": {
                 "name": "Resume Temperature Control"

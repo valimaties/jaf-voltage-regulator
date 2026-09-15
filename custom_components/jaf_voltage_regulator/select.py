@@ -17,7 +17,7 @@ from .const import (
     OUTPUT_CALIBRATION_OPTIONS,
 )
 from .coordinator import JAFVoltageRegulatorCoordinator
-from .translations_helper import apply_entity_name, get_state_label
+from .translations_helper import apply_entity_name, get_state_label, object_id_key
 
 
 async def async_setup_entry(
@@ -93,7 +93,9 @@ class JAFMappedSelect(SelectEntity):
         # Keep the entity_id stable and English regardless of the display
         # language (_attr_name, when set, would otherwise be slugified into
         # the entity_id too — see JAFBaseNumber for the full explanation).
-        return self._key
+        # Uses the full English name, not the (often abbreviated) technical
+        # key, so entity_ids match what translation_key would have produced.
+        return object_id_key("select", self._key)
 
     @property
     def available(self) -> bool:

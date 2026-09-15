@@ -14,7 +14,7 @@ from .const import (
     REG_OUTPUT_LOW_LIMIT,
 )
 from .coordinator import JAFVoltageRegulatorCoordinator
-from .translations_helper import apply_entity_name
+from .translations_helper import apply_entity_name, object_id_key
 
 
 async def async_setup_entry(
@@ -82,9 +82,10 @@ class JAFBaseNumber(NumberEntity):
         # curentă" — would otherwise get slugified straight into the
         # entity_id (sensor.jaf22014_..._temperatura_curenta). Overriding
         # this property bypasses that entirely, so entity_id always stays a
-        # stable, English, slug based on the technical key, regardless of
-        # the chosen display language.
-        return self._key
+        # stable, English slug — based on the full English name (not the
+        # often-abbreviated technical key), regardless of the chosen
+        # display language.
+        return object_id_key("number", self._key)
 
     @property
     def available(self) -> bool:
