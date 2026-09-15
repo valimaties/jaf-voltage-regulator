@@ -1,3 +1,32 @@
+const JAF_CARD_SCHEMA = [
+  { name: "entity", required: true, selector: { entity: { domain: "sensor" } } },
+  { name: "temp_low_limit", required: true, selector: { entity: { domain: "sensor" } } },
+  { name: "temp_high_limit", required: true, selector: { entity: { domain: "sensor" } } },
+  { name: "output_low_limit", required: true, selector: { entity: { domain: "sensor" } } },
+  { name: "output_gear", required: true, selector: { entity: { domain: "sensor" } } },
+  { name: "output_calibration", required: true, selector: { entity: { domain: "sensor" } } },
+  { name: "temp_control_logic", required: true, selector: { entity: { domain: "sensor" } } },
+  { name: "work_mode", required: true, selector: { entity: { domain: "sensor" } } },
+  {
+    name: "device_version",
+    selector: {
+      select: { options: ["1.0", "2.0"], mode: "dropdown" }
+    }
+  },
+];
+
+const JAF_CARD_FIELD_LABELS = {
+  entity: "Current Temperature",
+  temp_low_limit: "Temperature Low Limit",
+  temp_high_limit: "Temperature High Limit",
+  output_low_limit: "Output Low Limit",
+  output_gear: "Output Gear",
+  output_calibration: "Output Calibration",
+  temp_control_logic: "Temperature Control Logic",
+  work_mode: "Work Mode",
+  device_version: "Device Version (optional, default 1.0)",
+};
+
 class JAFVoltageRegulatorCard extends HTMLElement {
     constructor() {
       super();
@@ -801,6 +830,13 @@ class JAFVoltageRegulatorCard extends HTMLElement {
       return 3;
     }
   
+    static getConfigForm() {
+      return {
+        schema: JAF_CARD_SCHEMA,
+        computeLabel: (schema) => JAF_CARD_FIELD_LABELS[schema.name] || schema.name,
+      };
+    }
+
     static getStubConfig(hass) {
       const entities = Object.keys(hass.states);
       const findEntity = partial => 
