@@ -236,6 +236,15 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
                     )
                     return self.registers
 
+            # Snapshot which reset (if any) was in progress when this read
+            # started. write_register()/async_begin_reset() can run while
+            # this coroutine is suspended awaiting the device (they don't
+            # need this lock), so a reset can be requested *during* a read
+            # that was already in flight — that read's eventual "success"
+            # must not be allowed to clear a newer reset's in-progress state
+            # or repopulate registers with data from before the reset.
+            reset_marker = self._reset_started_at
+
             try:
                 # Ensure we have a connection once per cycle instead of letting
                 # every register retry its own reconnect (which turned a single
@@ -257,6 +266,13 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
                         await self.async_shutdown()
                     for reg in range(self.register_count):
                         self.registers[reg] = None
+                    return self.registers
+
+                if self._reset_started_at != reset_marker:
+                    # A newer reset was requested while this read was in
+                    # flight; discard this now-stale result instead of
+                    # clobbering the newer reset's state.
+                    _LOGGER.debug("Discarding stale read: a newer reset started mid-cycle.")
                     return self.registers
 
                 self._reset_in_progress = False
