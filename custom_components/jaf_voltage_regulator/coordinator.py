@@ -309,6 +309,8 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
         """Write to a single register"""
         async with self._lock:
             old_retries = None
+            pymodbus_logger = None
+            old_pymodbus_level = None
             try:
                 if register == REG_POWER_CONTROL and self.version == "v1.0":
                     _LOGGER.warning("Attempted to write to power control on v1.0 device")
@@ -327,6 +329,16 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
                     old_retries = getattr(self.client, 'retries', None)
                     if old_retries is not None:
                         self.client.retries = 0
+
+                    # The device replying with a garbled/truncated frame (or
+                    # nothing) here is expected and already handled below —
+                    # not a real error. pymodbus logs the raw trace of that
+                    # at ERROR level regardless, so silence its logger for
+                    # just this one write instead of scaring the user with
+                    # it in the HA log on every reset.
+                    pymodbus_logger = logging.getLogger("pymodbus.logging")
+                    old_pymodbus_level = pymodbus_logger.level
+                    pymodbus_logger.setLevel(logging.CRITICAL)
 
                 try:
                     # Use version-appropriate parameter name
@@ -372,8 +384,11 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
                 _LOGGER.error("Write failed: %s", str(e))
                 return False
             finally:
-                if register == REG_RESET and old_retries is not None:
-                    self.client.retries = old_retries
+                if register == REG_RESET:
+                    if old_retries is not None:
+                        self.client.retries = old_retries
+                    if pymodbus_logger is not None:
+                        pymodbus_logger.setLevel(old_pymodbus_level)
 
     async def async_set_modbus_address(self, new_address: int) -> bool:
         """Change the device's Modbus slave address and keep talking to it.
