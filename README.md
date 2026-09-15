@@ -32,13 +32,6 @@ A Home Assistant custom integration for the **JAF22014** temperature-controlled 
 - [Waveshare RS485 to WiFi/Ethernet Converter](https://www.aliexpress.com/item/1005004438416702.html) — for TCP connections; any RS485 adapter works for serial
 - [12V/2A power supply with backup, DIN rail mounting, model DR12024-01B](https://www.a2t.ro/surse-si-alimentatoare/sursa-de-alimentare-12v-2ah-cu-backup-montare-pe-sina-din.html)
 
-My setup, mounted next to a Huawei inverter:
-
-<img width="1581" height="757" alt="JAF22014 mounted next to a Huawei inverter" src="https://github.com/user-attachments/assets/ef8660ee-b6dc-4016-a446-06effe4b6b00" />
-
-This is a little demo with this integration.
-Note: the controls are HA entities, Gauge Card Pro, and custom animated fan button-card.
-
 ## Installation
 
 ### HACS (recommended)
@@ -57,23 +50,9 @@ Copy `custom_components/jaf_voltage_regulator` into your Home Assistant `config/
 
 **Settings → Devices & Services → Add Integration → JAF Voltage Regulator**
 
-![Add integration](https://github.com/user-attachments/assets/bad9c905-1f32-4c14-a8a4-38fcc87e6830)
-
-Select the connection type:
-
-![Select connection type](https://github.com/user-attachments/assets/d4cb973c-d5e4-4380-bdd4-c618715ea558)
-
-Enter the connection details:
-
-![Connection details](https://github.com/user-attachments/assets/d80c6c9c-9837-4f8f-a9a5-7e6ba607c863)
-
-Configure the device parameters — these can also be changed later from the integration's **Configure** page, or directly from entities on your dashboard:
-
-<img width="498" height="385" alt="Configure parameters" src="https://github.com/user-attachments/assets/6f584005-7bc8-421d-adc0-46b947c96ab6" />
-
-![Configure parameters 2](https://github.com/user-attachments/assets/ef43a1e2-fcf7-474c-8b7f-9e3af4336ec9)
-
-<img width="658" height="755" alt="Options" src="https://github.com/user-attachments/assets/78f6dbb3-238e-43ca-94ad-d6e7ac44f489" />
+1. Select the connection type — TCP (via an RS485-to-network converter) or native RS485 serial.
+2. Enter the connection details (host/port, or serial device and parameters).
+3. Configure the device parameters (temperature thresholds, output calibration, work mode, etc.) — these can also be changed later from the integration's **Configure** page, or directly from entities on your dashboard.
 
 ## Entities
 
@@ -97,13 +76,9 @@ The Sensor entities give you read-only history/graphing. The matching Number/Sel
 
 ## Lovelace card
 
-The companion card now lives in its own repository: **[jaf-voltage-regulator-card](https://github.com/valimaties/jaf-voltage-regulator-card)** — see that repo's README for installation (HACS or manual) and the full configuration reference. It auto-arranges based on the available screen or parent size:
+The companion card now lives in its own repository: **[jaf-voltage-regulator-card](https://github.com/valimaties/jaf-voltage-regulator-card)** — see that repo's README for installation (HACS or manual), screenshots, and the full configuration reference. It auto-arranges based on the available screen or parent size.
 
-![Autosize demo](https://github.com/user-attachments/assets/84008d6b-c58a-4dd9-915a-31084b81f384)
-
-You can also build a dashboard with plain Home Assistant entities instead — this was the initial dashboard, using HA's base controls:
-
-![Base HA controls demo](https://github.com/user-attachments/assets/f6a6fd4e-9889-4fc0-8f23-666b673074ab)
+You can also build a dashboard with plain Home Assistant entities instead, without the custom card.
 
 ## v1.0 vs v2.0 firmware
 
