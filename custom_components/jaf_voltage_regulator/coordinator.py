@@ -330,12 +330,18 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
                         )
                 except Exception as e:
                     if register == REG_RESET:
-                        # No response is the expected outcome here: the
-                        # write reached the device and it rebooted before
-                        # it could ack.
+                        # No response — or a garbled/truncated one — is the
+                        # expected outcome here: the device cuts communication
+                        # mid-stream to reboot. The TCP socket can stay
+                        # reported as "connected" even though a partial reply
+                        # has desynced pymodbus's transaction tracking, so
+                        # force a clean disconnect here rather than leaving
+                        # future reads silently stuck on a corrupted
+                        # connection until the cooldown ends.
                         _LOGGER.info(
                             "No response to reset command (device is rebooting): %s", str(e)
                         )
+                        await self.async_shutdown()
                         return True
                     raise
 
