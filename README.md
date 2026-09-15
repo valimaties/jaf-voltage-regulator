@@ -4,6 +4,8 @@
 [![GitHub release](https://img.shields.io/github/v/release/valimaties/hass-jaf-voltage-regulator?include_prereleases)](https://github.com/valimaties/hass-jaf-voltage-regulator/releases)
 [![License: GPLv3](https://img.shields.io/github/license/valimaties/hass-jaf-voltage-regulator)](LICENSE)
 
+<img width="180" alt="JAF22014" src="www/community/jaf-voltage-regulator-card/images/jaf22014.png" />
+
 A Home Assistant custom integration for the **JAF22014** temperature-controlled AC voltage regulator, communicating over **Modbus** (RS485 serial, or TCP via an RS485-to-network converter). Includes a matching custom Lovelace card.
 
 ## Table of contents

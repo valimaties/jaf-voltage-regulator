@@ -38,11 +38,15 @@ class JAFVoltageRegulatorCard extends HTMLElement {
       this._fanMaxAirFlow = 80;
       this._rendered = false;
       this._hass = null;
-      this._resetCountdownInterval = null;
+      this._resetOverlayForcedUntil = 0;
+      this._resetForceTimer = null;
     }
 
     disconnectedCallback() {
-      this._stopResetCountdown();
+      if (this._resetForceTimer) {
+        clearTimeout(this._resetForceTimer);
+        this._resetForceTimer = null;
+      }
     }
 
     setConfig(config) {
@@ -337,11 +341,6 @@ class JAFVoltageRegulatorCard extends HTMLElement {
             text-align: center;
             animation: pulse 2s infinite;
           }
-          .reset-countdown {
-            font-size: 2rem;
-            font-weight: bold;
-            margin-top: 6px;
-          }
           .value-text-min,
           .value-text-max {
             position: absolute;
@@ -381,7 +380,6 @@ class JAFVoltageRegulatorCard extends HTMLElement {
           <div class="reset-overlay">
             <div class="reset-text">
               <span>Device is restarting…</span>
-              <div class="reset-countdown"></div>
             </div>
           </div>
           <div class="gauge-wrapper">
@@ -511,8 +509,7 @@ class JAFVoltageRegulatorCard extends HTMLElement {
         graduations: this.querySelector('.graduations'),
         value_text_min: this.querySelector('.value-text-min'),
         value_text_max: this.querySelector('.value-text-max'),
-        semiCircle: this.querySelector('.semi-circle'),
-        resetCountdown: this.querySelector('.reset-countdown')
+        semiCircle: this.querySelector('.semi-circle')
       };
     }
   
@@ -580,62 +577,52 @@ class JAFVoltageRegulatorCard extends HTMLElement {
         console.log("Nu exista hass");
         return;
       }
-    
+
       const baseEntity = this._config.entity.replace(/^.*?\./, '').replace('_current_temperature', ''); // scoate domeniul
       const resetEntity = `button.${baseEntity}_reset`;
       console.log("Send restart device from: ", resetEntity);
-    
+
       this._hass.callService('button', 'press', {
         entity_id: resetEntity
       });
+
+      // Force the overlay + neutral values on immediately and for a hard
+      // minimum duration, driven entirely by this local timer — not by
+      // waiting for binary_sensor.jaf_reset_in_progress to round-trip back
+      // from Home Assistant, and not by trusting any timestamp attribute to
+      // stay in sync with the backend. If the device is still resetting
+      // after that minimum, _resetInProgress (from the real entity state)
+      // keeps the overlay up regardless — this only guarantees a floor.
+      this._forceResetOverlayFor(3000);
+    }
+
+    _forceResetOverlayFor(minMs) {
+      this._resetOverlayForcedUntil = Date.now() + minMs;
+      this._applyOverlayState();
+
+      if (this._resetForceTimer) {
+        clearTimeout(this._resetForceTimer);
+      }
+      this._resetForceTimer = setTimeout(() => {
+        this._resetForceTimer = null;
+        this._applyOverlayState();
+      }, minMs);
     }
 
     _updateOverlay(resetState) {
+      this._applyOverlayState();
+    }
+
+    _applyOverlayState() {
       const overlay = this.querySelector('.reset-overlay');
       if (!overlay) return;
 
-      if (this._resetInProgress) {
-        overlay.style.display = 'flex';
+      const forced = this._resetOverlayForcedUntil && Date.now() < this._resetOverlayForcedUntil;
+      const show = this._resetInProgress || forced;
+
+      overlay.style.display = show ? 'flex' : 'none';
+      if (show) {
         this._setNeutralValues();
-        this._startResetCountdown(resetState);
-      } else {
-        overlay.style.display = 'none';
-        this._stopResetCountdown();
-      }
-    }
-
-    _startResetCountdown(resetState) {
-      // Already counting down for this reset — don't restart the interval
-      // on every hass update.
-      if (this._resetCountdownInterval) return;
-
-      const attrs = (resetState && resetState.attributes) || {};
-      const startedAt = attrs.started_at;
-      const cooldown = attrs.cooldown_seconds;
-
-      const tick = () => {
-        let remaining = null;
-        if (typeof startedAt === 'number' && typeof cooldown === 'number') {
-          const elapsed = (Date.now() / 1000) - startedAt;
-          remaining = Math.max(0, Math.ceil(cooldown - elapsed));
-        }
-        if (this._elements.resetCountdown) {
-          this._elements.resetCountdown.textContent =
-            remaining !== null ? `${remaining}s` : '';
-        }
-      };
-
-      tick();
-      this._resetCountdownInterval = setInterval(tick, 250);
-    }
-
-    _stopResetCountdown() {
-      if (this._resetCountdownInterval) {
-        clearInterval(this._resetCountdownInterval);
-        this._resetCountdownInterval = null;
-      }
-      if (this._elements.resetCountdown) {
-        this._elements.resetCountdown.textContent = '';
       }
     }
 
