@@ -28,9 +28,9 @@ A Home Assistant custom integration for the **JAF22014** temperature-controlled 
 
 ## Hardware used
 
-- [JAF22014 Voltage Regulator (220VAC)](https://www.aliexpress.com/item/1005005266477421.html)
-- [Waveshare RS485 to WiFi/Ethernet Converter](https://www.aliexpress.com/item/1005004438416702.html) — for TCP connections; any RS485 adapter works for serial
-- [12V/2A power supply with backup, DIN rail mounting, model DR12024-01B](https://www.a2t.ro/surse-si-alimentatoare/sursa-de-alimentare-12v-2ah-cu-backup-montare-pe-sina-din.html)
+- [JAF22014 Voltage Regulator (220VAC)](http://www.jzcet.com/product/AC220Vjiaoliudiaoyadiaosuqi/2023/0223/132.html) — the manufacturer's own product page. Only this one is a hard requirement — the two items below can be swapped for alternatives, but this integration only supports the JAF22014 itself (see [v1.0 vs v2.0 firmware](#v10-vs-v20-firmware))
+- [Waveshare RS485 to WiFi/Ethernet Converter](https://www.waveshare.com/wiki/RS485_TO_WIFI/ETH) — for TCP connections; any RS485 adapter works for serial
+- [12V/2A power supply with backup, DIN rail mounting, model DR12024-01B](https://www.a2t.ro/surse-si-alimentatoare/sursa-de-alimentare-12v-2ah-cu-backup-montare-pe-sina-din.html) — Romania-only link, shown as an example; any equivalent supply works
 
 ## Installation
 
