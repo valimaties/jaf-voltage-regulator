@@ -75,6 +75,18 @@ class JAFBaseNumber(NumberEntity):
         apply_entity_name(self, coordinator, "number", key)
 
     @property
+    def suggested_object_id(self) -> str | None:
+        # Home Assistant derives a new entity's entity_id from its display
+        # name at creation time. When apply_entity_name() sets _attr_name
+        # directly (explicit language override), that name — e.g. "Temperatură
+        # curentă" — would otherwise get slugified straight into the
+        # entity_id (sensor.jaf22014_..._temperatura_curenta). Overriding
+        # this property bypasses that entirely, so entity_id always stays a
+        # stable, English, slug based on the technical key, regardless of
+        # the chosen display language.
+        return self._key
+
+    @property
     def available(self) -> bool:
         """Return True if entity is available."""
         return self.coordinator.last_update_success and self._data_key in self.coordinator.data

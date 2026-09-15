@@ -25,6 +25,7 @@ class ResetButton(ButtonEntity):
 
     def __init__(self, hub, name, entry_id):
         self._hub = hub
+        self._key = "reset"
         self._attr_unique_id = f"{entry_id}_reset"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
@@ -33,7 +34,14 @@ class ResetButton(ButtonEntity):
             name=f"JAF22014 Voltage Regulator"  # numele dispozitivului
         )
         self._attr_has_entity_name = True
-        apply_entity_name(self, hub, "button", "reset")
+        apply_entity_name(self, hub, "button", self._key)
+
+    @property
+    def suggested_object_id(self) -> str | None:
+        # Keep the entity_id stable and English regardless of the display
+        # language (_attr_name, when set, would otherwise be slugified into
+        # the entity_id too — see JAFBaseNumber for the full explanation).
+        return self._key
 
     @property
     def available(self):
@@ -66,6 +74,7 @@ class ResumeTemperatureControlButton(ButtonEntity):
 
     def __init__(self, hub, entry_id):
         self._hub = hub
+        self._key = "resume_temperature_control"
         self._attr_unique_id = f"{entry_id}_resume_temp_control"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
@@ -74,8 +83,15 @@ class ResumeTemperatureControlButton(ButtonEntity):
             name="JAF22014 Voltage Regulator"
         )
         self._attr_has_entity_name = True
-        apply_entity_name(self, hub, "button", "resume_temperature_control")
+        apply_entity_name(self, hub, "button", self._key)
         self._attr_icon = "mdi:thermostat-auto"
+
+    @property
+    def suggested_object_id(self) -> str | None:
+        # Keep the entity_id stable and English regardless of the display
+        # language (_attr_name, when set, would otherwise be slugified into
+        # the entity_id too — see JAFBaseNumber for the full explanation).
+        return self._key
 
     @property
     def available(self):

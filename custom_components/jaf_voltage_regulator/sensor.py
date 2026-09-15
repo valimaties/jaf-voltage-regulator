@@ -81,6 +81,13 @@ class JFABaseSensor(SensorEntity):
         apply_entity_name(self, coordinator, "sensor", key)
 
     @property
+    def suggested_object_id(self) -> str | None:
+        # Keep the entity_id stable and English regardless of the display
+        # language (_attr_name, when set, would otherwise be slugified into
+        # the entity_id too — see JAFBaseNumber for the full explanation).
+        return self._key
+
+    @property
     def available(self) -> bool:
         """Return True if entity is available."""
         return self.coordinator.last_update_success and self._key in self.coordinator.data

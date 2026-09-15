@@ -11,10 +11,18 @@ class JAFPowerSwitch(SwitchEntity):
 
     def __init__(self, coordinator: JAFVoltageRegulatorCoordinator, entry_id: str, device_info: DeviceInfo):
         self.coordinator = coordinator
-        apply_entity_name(self, coordinator, "switch", "power_control")
+        self._key = "power_control"
+        apply_entity_name(self, coordinator, "switch", self._key)
         self._attr_unique_id = f"{entry_id}_power_control"
         self._attr_device_info = device_info
         self._attr_is_on = self._read_state()
+
+    @property
+    def suggested_object_id(self) -> str | None:
+        # Keep the entity_id stable and English regardless of the display
+        # language (_attr_name, when set, would otherwise be slugified into
+        # the entity_id too — see JAFBaseNumber for the full explanation).
+        return self._key
 
     def _read_state(self) -> bool:
         value = self.coordinator.registers.get(REG_POWER_CONTROL, POWER_OFF)
