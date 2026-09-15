@@ -1,0 +1,333 @@
+import asyncio
+import logging
+import pymodbus
+
+from pymodbus.client import AsyncModbusTcpClient, AsyncModbusSerialClient
+from datetime import timedelta
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from pymodbus.exceptions import ModbusException
+from homeassistant.core import HomeAssistant
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.helpers.entity import DeviceInfo
+
+from .const import (
+    CONNECTION_TYPE_TCP,
+    CONNECTION_TYPE_SERIAL,
+    DEFAULT_PORT,
+    DEFAULT_SLAVE_ID,
+    DEFAULT_BAUDRATE,
+    DEFAULT_BYTESIZE,
+    DEFAULT_PARITY,
+    DEFAULT_STOPBITS,
+    TEMP_OFFSET,
+    DEFAULT_SCAN_INTERVAL,
+    MAX_RETRIES,
+    RETRY_DELAY,
+    REGISTER_MAP,
+    REG_TEMP_LOW_LIMIT,
+    REG_TEMP_HIGH_LIMIT,
+    REG_OUTPUT_LOW_LIMIT,
+    REG_OUTPUT_CALIBRATION,
+    REG_OUTPUT_GEAR,
+    REG_MODBUS_ADDRESS,
+    OUTPUT_GEAR_AUTO,
+    DEFAULT_TEMP_LOW,
+    DEFAULT_TEMP_HIGH,
+    DEFAULT_OUTPUT_CAL,
+    DEFAULT_OUTPUT_LOW_LIMIT,
+    REG_POWER_CONTROL,
+    REGISTER_COUNT_V1,
+    REGISTER_COUNT_V2,
+    DEFAULT_WORKING_MODE,
+    DEFAULT_TEMP_CONTROL_LOGIC,
+    REG_TEMP_CONTROL_LOGIC,
+    WORK_MODE_CONTINUOUS,
+    WORK_MODE_SHUTDOWN,
+    REG_WORK_MODE,
+    TEMP_LOGIC_DIRECT,
+    TEMP_LOGIC_INVERSE,
+    REG_RESET,
+    REG_RESET_VALUE,
+    CONF_LANGUAGE,
+    DEFAULT_LANGUAGE,
+)
+from .translations_helper import resolve_language
+
+_LOGGER = logging.getLogger(__name__)
+
+class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
+    """Data update coordinator for JAF Voltage Regulator."""
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry):
+        # Convert integer seconds to timedelta
+        scan_interval = entry.options.get("scan_interval", DEFAULT_SCAN_INTERVAL)
+        update_interval = timedelta(seconds=scan_interval)
+        
+        super().__init__(
+            hass,
+            _LOGGER,
+            name="JAF Voltage Regulator",
+            update_interval=update_interval
+        )
+        _LOGGER.debug("Initializing coordinator for JAF22014")
+        self.entry = entry
+        self.hass = hass
+        self.registers = {}
+        self.is_manual_mode = False
+        self.update_options(entry.options)
+        self._reset_in_progress = False
+        
+        # Initialize connection parameters
+        self.connection_type = entry.data["connection_type"]
+        self.device_id = entry.data.get("slave_id", DEFAULT_SLAVE_ID)
+        self.version = entry.data.get("version", "v1.0")
+        self.register_count = REGISTER_COUNT_V1 if self.version == "v1.0" else REGISTER_COUNT_V2
+        
+        # Initialize Modbus client based on connection type
+        if self.connection_type == CONNECTION_TYPE_TCP:
+            self.client = AsyncModbusTcpClient(
+                host=entry.data["host"],
+                port=entry.data.get("port", DEFAULT_PORT),
+                timeout=5,
+                retries=1
+            )
+        else:  # Serial connection
+            self.client = AsyncModbusSerialClient(
+                port=entry.data["port"],
+                baudrate=entry.data.get("baudrate", DEFAULT_BAUDRATE),
+                bytesize=entry.data.get("bytesize", DEFAULT_BYTESIZE),
+                parity=entry.data.get("parity", DEFAULT_PARITY),
+                stopbits=entry.data.get("stopbits", DEFAULT_STOPBITS),
+                timeout=5,
+                retries=1
+            )
+        
+        self._lock = asyncio.Lock()
+    
+    def update_options(self, options):
+        """Update local config from config entry options."""
+        self.temp_low_limit = options.get("temp_low_limit", DEFAULT_TEMP_LOW)
+        self.temp_high_limit = options.get("temp_high_limit", DEFAULT_TEMP_HIGH)
+        self.output_low_limit = options.get("output_low_limit", DEFAULT_OUTPUT_LOW_LIMIT)
+        self.output_calibration = options.get("output_calibration", DEFAULT_OUTPUT_CAL)
+        self.work_mode = options.get("work_mode", DEFAULT_WORKING_MODE)
+        self.temp_control_logic = options.get("temp_control_logic", DEFAULT_TEMP_CONTROL_LOGIC)
+        self.language = options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE)
+
+        scan_interval = options.get("scan_interval", DEFAULT_SCAN_INTERVAL)
+        self.update_interval = timedelta(seconds=scan_interval)
+
+        _LOGGER.debug(
+            "Options updated: temp_low=%s, temp_high=%s, cal=%s, scan_interval=%s, language=%s",
+            self.temp_low_limit, self.temp_high_limit, self.output_calibration,
+            self.update_interval, self.language
+        )
+
+    @property
+    def resolved_language(self) -> str:
+        """The concrete language ("en"/"ro") to use for entity/state names,
+        resolving the "auto" option against Home Assistant's system language."""
+        return resolve_language(self.language, self.hass.config.language)
+
+    async def apply_all_settings(self):
+        """Scrie toate opțiunile în registre Modbus (dacă e necesar)."""
+        await self.write_register(REG_TEMP_LOW_LIMIT, self.temp_low_limit)
+        await self.write_register(REG_TEMP_HIGH_LIMIT, self.temp_high_limit)
+        await self.write_register(REG_OUTPUT_LOW_LIMIT, self.output_low_limit)
+        await self.write_register(REG_OUTPUT_CALIBRATION, self.output_calibration)
+        await self.write_register(REG_WORK_MODE, self.work_mode)
+        await self.write_register(REG_TEMP_CONTROL_LOGIC, self.temp_control_logic)
+
+    async def async_connect(self):
+        """Connect to Modbus device."""
+        try:
+            if not self.client.connected:
+                _LOGGER.debug("Connecting to %s device", self.connection_type)
+                await self.client.connect()
+                if not self.client.connected:
+                    _LOGGER.warning("Failed to connect to device")
+                    return False
+            return True
+        except Exception as e:
+            _LOGGER.warning("Connection error: %s", str(e))
+            return False
+
+    async def async_shutdown(self):
+        """Close the connection."""
+        try:
+            if self.client.connected:
+                close_result = self.client.close()
+                # pymodbus 2.x's async clients returned a coroutine from close();
+                # 3.x's close() is a plain sync method, so only await if needed.
+                if asyncio.iscoroutine(close_result):
+                    await close_result
+                _LOGGER.debug("Connection closed")
+        except Exception as e:
+            _LOGGER.error("Error closing connection: %s", str(e))
+
+    async def _read_all_registers(self):
+        """Read every register in a single Modbus request.
+
+        Per the JAF22014 protocol (section 7.4.5 of the manual), the device
+        only supports reading either exactly one register or the whole block
+        starting at address 0 — not arbitrary ranges — so a single
+        read_holding_registers(address=0, count=register_count) replaces what
+        used to be one request per register.
+        """
+        for attempt in range(MAX_RETRIES):
+            try:
+                kwargs = {'address': 0, 'count': self.register_count}
+                if pymodbus.__version__.startswith('2'):
+                    kwargs['unit'] = self.device_id
+                else:
+                    kwargs['device_id'] = self.device_id
+                response = await self.client.read_holding_registers(**kwargs)
+
+                if hasattr(response, 'isError') and response.isError():
+                    raise ModbusException(f"Modbus error: {response}")
+
+                return response.registers
+
+            except Exception as e:
+                if not self.client.connected or attempt >= MAX_RETRIES - 1:
+                    raise
+                _LOGGER.debug("Retrying register block read after error: %s", str(e))
+                await asyncio.sleep(RETRY_DELAY)
+
+    async def _async_update_data(self):
+        """Fetch data with robust error handling"""
+        async with self._lock:
+            try:
+                # Ensure we have a connection once per cycle instead of letting
+                # every register retry its own reconnect (which turned a single
+                # outage into dozens of "Failed to connect" log lines/second).
+                if not await self.async_connect():
+                    await self.async_shutdown()
+                    raise UpdateFailed("Cannot connect to device")
+
+                self.registers = {}
+
+                try:
+                    values = await self._read_all_registers()
+                except Exception as e:
+                    if self._reset_in_progress:
+                        _LOGGER.debug("Device did not respond — possibly resetting.")
+                    else:
+                        _LOGGER.warning("Failed to read registers: %s", str(e))
+                    if not self.client.connected:
+                        await self.async_shutdown()
+                    for reg in range(self.register_count):
+                        self.registers[reg] = None
+                    return self.registers
+
+                self._reset_in_progress = False
+                self.hass.states.async_set(
+                    "binary_sensor.jaf_reset_in_progress",
+                    "off",
+                    {"friendly_name": "Reset in progress"}
+                )
+
+                for reg, value in enumerate(values):
+                    # Apply temperature offset for temperature registers
+                    if reg in [0, 1, 2]:  # Temperature registers
+                        value -= TEMP_OFFSET
+                        if (value == (-1 * TEMP_OFFSET)):
+                            _LOGGER.warning(f"Value cannot be set to -TEMP_OFFSET - {value}")
+                            continue
+
+                    # Store value with meaningful key
+                    key = REGISTER_MAP.get(reg, f"register_{reg}")
+                    self.registers[key] = value
+
+                _LOGGER.debug("Current registers: %s", self.registers)
+                return self.registers
+
+            except UpdateFailed:
+                raise
+            except Exception as e:
+                await self.async_shutdown()
+                _LOGGER.debug(f"Update failed: {str(e)}")
+                raise UpdateFailed(f"Update failed: {str(e)}")
+
+    async def write_register(self, register, value):
+        """Write to a single register"""
+        async with self._lock:
+            try:
+                if register == REG_POWER_CONTROL and self.version == "v1.0":
+                    _LOGGER.warning("Attempted to write to power control on v1.0 device")
+                    return False
+
+                _LOGGER.debug("Writing to register %d: %s", register, value)
+                _LOGGER.debug("pymodbus version: %s", pymodbus.__version__)
+                
+                if not self.client:
+                    await self._create_client()
+                
+                # dacă e REG_RESET => setează retries=0
+                if register == REG_RESET:
+                    _LOGGER.info("Writing REG_RESET without retries")
+                    old_retries = getattr(self.client, 'retries', None)
+                    if old_retries is not None:
+                        self.client.retries = 0
+
+                # Use version-appropriate parameter name
+                if pymodbus.__version__.startswith('2'):
+                    response = await self.hass.async_add_executor_job(
+                        lambda: self.client.write_register(
+                            address=register,
+                            value=value,
+                            unit=self.device_id
+                        )
+                    )
+                else:
+                    response = await self.client.write_register(
+                        address=register,
+                        value=value,
+                        device_id=self.device_id
+                    )
+                
+                # restaurează retries dacă l-ai modificat
+                if register == REG_RESET and old_retries is not None:
+                    self.client.retries = old_retries
+                
+                if not response.isError():
+                    # Update local state immediately
+                    if register < (REGISTER_COUNT_V1 if self.version == "v1.0" else REGISTER_COUNT_V2) :
+                        self.registers[register] = value
+                    return True
+                _LOGGER.warning("Write error: %s", response)
+                return False
+            except Exception as e:
+                _LOGGER.error("Write failed: %s", str(e))
+                return False
+
+    async def async_set_modbus_address(self, new_address: int) -> bool:
+        """Change the device's Modbus slave address and keep talking to it.
+
+        The device itself only ever responds to its (new) configured
+        address, so after a successful write we must immediately point the
+        client at it too, and persist it in the config entry's data so a
+        future reload/restart still finds the device.
+        """
+        success = await self.write_register(REG_MODBUS_ADDRESS, new_address)
+        if success:
+            self.device_id = new_address
+            self.hass.config_entries.async_update_entry(
+                self.entry, data={**self.entry.data, "slave_id": new_address}
+            )
+        return success
+
+    async def async_set_manual_output_gear(self, gear: int) -> bool:
+        """Force a fixed output gear, taking over from the device's own
+        temperature control (manual mode) until async_resume_temperature_control
+        is called."""
+        success = await self.write_register(REG_OUTPUT_GEAR, gear)
+        if success:
+            self.is_manual_mode = True
+        return success
+
+    async def async_resume_temperature_control(self) -> bool:
+        """Hand output control back to the device's own temperature logic."""
+        success = await self.write_register(REG_OUTPUT_GEAR, OUTPUT_GEAR_AUTO)
+        if success:
+            self.is_manual_mode = False
+        return success

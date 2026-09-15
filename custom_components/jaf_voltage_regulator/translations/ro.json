@@ -1,0 +1,176 @@
+{
+    "entity": {
+        "sensor": {
+            "current_temp": {
+                "name": "Temperatură curentă"
+            },
+            "temp_low_limit": {
+                "name": "Limită inferioară temperatură"
+            },
+            "temp_high_limit": {
+                "name": "Limită superioară temperatură"
+            },
+            "modbus_address": {
+                "name": "Adresă Modbus"
+            },
+            "work_mode": {
+                "name": "Mod de lucru"
+            },
+            "output_low_limit": {
+                "name": "Limită inferioară ieșire"
+            },
+            "temp_control_logic": {
+                "name": "Logică control temperatură"
+            },
+            "output_calibration": {
+                "name": "Calibrare ieșire"
+            },
+            "output_gear": {
+                "name": "Treaptă ieșire"
+            },
+            "power_control": {
+                "name": "Control alimentare"
+            },
+            "reset":{
+                "name": "Repornire dispozitiv"
+            }
+        },
+        "number": {
+            "temp_low_limit": {
+                "name": "Limită inferioară temperatură"
+            },
+            "temp_high_limit": {
+                "name": "Limită superioară temperatură"
+            },
+            "output_low_limit": {
+                "name": "Limită inferioară ieșire"
+            },
+            "modbus_address": {
+                "name": "Adresă Modbus"
+            },
+            "manual_output_gear": {
+                "name": "Treaptă ieșire manuală"
+            }
+        },
+        "select": {
+            "work_mode": {
+                "name": "Mod de lucru"
+            },
+            "temp_control_logic": {
+                "name": "Logică control temperatură"
+            },
+            "output_calibration": {
+                "name": "Calibrare ieșire"
+            }
+        },
+        "button": {
+            "reset": {
+                "name": "Repornire dispozitiv"
+            },
+            "resume_temperature_control": {
+                "name": "Revenire la control automat"
+            }
+        },
+        "switch": {
+            "power_control": {
+                "name": "Control alimentare"
+            }
+        }
+    },
+    "state": {
+        "work_mode": {
+            "0": "Oprire",
+            "1": "Continuu"
+        },
+        "temp_control_logic": {
+            "0": "Direct",
+            "1": "Invers"
+        },
+        "power_control": {
+            "0": "Oprit",
+            "1": "Pornit"
+        },
+        "output_calibration": {
+            "0": "0%",
+            "10": "10%",
+            "15": "15%",
+            "20": "20%"
+        }
+    },
+    "config": {
+        "step": {
+            "user": {
+                "title": "Configurare JAF Voltage Regulator",
+                "description": "Selectează tipul conexiunii",
+                "data": {
+                    "connection_type": "Tip conexiune"
+                }
+            },
+            "connection_details": {
+                "title": "Detalii de conectare",
+                "description": "Introdu parametrii de conectare",
+                "data": {
+                    "host": "Gazdă/Adresă IP (TCP)",
+                    "port": "Port (TCP) sau Cale dispozitiv (Serial)",
+                    "slave_id": "ID Modbus Secundar",
+                    "version": "Versiune dispozitiv",
+                    "baudrate": "Baud Rate (Serial)",
+                    "bytesize": "Byte Size (Serial)",
+                    "parity": "Paritate (Serial)",
+                    "stopbits": "Stop Bits (Serial)"
+                }
+            },
+            "reconfigure": {
+                "title": "Reconfigurare JAF Voltage Regulator",
+                "description": "Selectează tipul conexiunii",
+                "data": {
+                    "connection_type": "Tip conexiune"
+                }
+            },
+            "reconfigure_details": {
+                "title": "Actualizează detaliile de conectare",
+                "description": "Actualizează parametrii de conectare (de exemplu după ce IP-ul sau portul dispozitivului s-au schimbat)",
+                "data": {
+                    "host": "Gazdă/Adresă IP (TCP)",
+                    "port": "Port (TCP) sau Cale dispozitiv (Serial)",
+                    "slave_id": "ID Modbus Secundar",
+                    "version": "Versiune dispozitiv",
+                    "baudrate": "Baud Rate (Serial)",
+                    "bytesize": "Byte Size (Serial)",
+                    "parity": "Paritate (Serial)",
+                    "stopbits": "Stop Bits (Serial)"
+                }
+            }
+        },
+        "abort": {
+            "already_configured": "Dispozitivul este deja configurat",
+            "reconfigure_successful": "Detaliile de conectare au fost actualizate cu succes"
+        },
+        "error": {
+            "cannot_connect": "Nu s-a putut conecta la dispozitiv",
+            "invalid_auth": "Autentificare invalidă",
+            "unknown": "Eroare necunoscută"
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Configurați parametrii integrării",
+                "data": {
+                    "scan_interval": "Interval de scanare (sec)",
+                    "temp_low_limit": "Temperatură - Limită inferioară",
+                    "temp_high_limit": "Temperatură - Limită superioară",
+                    "output_low_limit": "Turație ieșire - Limită inferioară",
+                    "output_calibration": "Calibrare ieșire",
+                    "work_mode": "Mod de lucru",
+                    "temp_control_logic" : "Controlul temperaturii",
+                    "work_mode_continuous": "Continuu",
+                    "work_mode_shutdown": "Închis",
+                    "temp_control_logic_direct" : "Direct",
+                    "temp_control_logic_direct_inverse" : "Invers",
+                    "language": "Limba de afișare a entităților"
+                }
+            }
+        }
+    }
+}
