@@ -1,6 +1,6 @@
 {
     "name": "JAF Voltage Regulator",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "domain": "jaf_voltage_regulator",
     "documentation": "https://github.com/valimaties/hass-jaf-voltage-regulator",
     "codeowners": ["@valimaties"],
