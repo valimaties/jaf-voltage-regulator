@@ -104,3 +104,10 @@ MAX_RETRIES = 3
 RETRY_DELAY = 1
 CONNECTION_TIMEOUT = 3
 RECONNECT_DELAY = 5
+
+# Minimum time to treat the device as resetting/unavailable after a reset
+# command is sent, regardless of how quickly it actually reboots. Without
+# this, a poll cycle can get lucky and land after the device is already
+# back up, silently keeping stale pre-reset values on screen instead of
+# ever showing the device as unavailable.
+RESET_COOLDOWN_SECONDS = 3

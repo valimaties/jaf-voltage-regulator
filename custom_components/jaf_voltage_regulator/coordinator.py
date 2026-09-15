@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import time
 import pymodbus
 
 from pymodbus.client import AsyncModbusTcpClient, AsyncModbusSerialClient
@@ -50,6 +51,7 @@ from .const import (
     REG_RESET_VALUE,
     CONF_LANGUAGE,
     DEFAULT_LANGUAGE,
+    RESET_COOLDOWN_SECONDS,
 )
 from .translations_helper import resolve_language
 
@@ -75,6 +77,7 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
         self.is_manual_mode = False
         self.update_options(entry.options)
         self._reset_in_progress = False
+        self._reset_started_at: float | None = None
         
         # Initialize connection parameters
         self.connection_type = entry.data["connection_type"]
@@ -193,9 +196,46 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
                 _LOGGER.debug("Retrying register block read after error: %s", str(e))
                 await asyncio.sleep(RETRY_DELAY)
 
+    async def async_begin_reset(self) -> None:
+        """Mark a device reset as starting.
+
+        Clears all cached register values and pushes that immediately to
+        entities (instead of waiting for the next poll cycle to discover
+        the device is unresponsive) and starts a cooldown window during
+        which _async_update_data won't attempt any hardware read at all.
+        Without this, a poll can land after a fast reboot has already
+        completed and never notice anything happened, silently leaving
+        stale pre-reset values on screen the whole time.
+        """
+        self._reset_in_progress = True
+        self._reset_started_at = time.monotonic()
+        self.registers = {}
+        self.hass.states.async_set(
+            "binary_sensor.jaf_reset_in_progress",
+            "on",
+            {
+                "friendly_name": "Reset in progress",
+                # wall-clock epoch seconds + duration, so the card (or
+                # anything else) can compute a self-correcting countdown
+                # instead of trusting its own local timer to stay in sync.
+                "started_at": time.time(),
+                "cooldown_seconds": RESET_COOLDOWN_SECONDS,
+            }
+        )
+        self.async_set_updated_data(self.registers)
+
     async def _async_update_data(self):
         """Fetch data with robust error handling"""
         async with self._lock:
+            if self._reset_in_progress and self._reset_started_at is not None:
+                elapsed = time.monotonic() - self._reset_started_at
+                if elapsed < RESET_COOLDOWN_SECONDS:
+                    _LOGGER.debug(
+                        "Reset cooldown active, skipping read (%.1fs left)",
+                        RESET_COOLDOWN_SECONDS - elapsed,
+                    )
+                    return self.registers
+
             try:
                 # Ensure we have a connection once per cycle instead of letting
                 # every register retry its own reconnect (which turned a single
@@ -220,6 +260,7 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
                     return self.registers
 
                 self._reset_in_progress = False
+                self._reset_started_at = None
                 self.hass.states.async_set(
                     "binary_sensor.jaf_reset_in_progress",
                     "off",

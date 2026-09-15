@@ -38,8 +38,13 @@ class JAFVoltageRegulatorCard extends HTMLElement {
       this._fanMaxAirFlow = 80;
       this._rendered = false;
       this._hass = null;
+      this._resetCountdownInterval = null;
     }
-  
+
+    disconnectedCallback() {
+      this._stopResetCountdown();
+    }
+
     setConfig(config) {
       const requiredProps = ['entity', 'output_low_limit', 
                             'temp_low_limit', 'temp_high_limit', 
@@ -329,7 +334,13 @@ class JAFVoltageRegulatorCard extends HTMLElement {
           .reset-text {
             color: #fff;
             font-size: 1.5rem;
+            text-align: center;
             animation: pulse 2s infinite;
+          }
+          .reset-countdown {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 6px;
           }
           .value-text-min,
           .value-text-max {
@@ -370,6 +381,7 @@ class JAFVoltageRegulatorCard extends HTMLElement {
           <div class="reset-overlay">
             <div class="reset-text">
               <span>Device is restarting…</span>
+              <div class="reset-countdown"></div>
             </div>
           </div>
           <div class="gauge-wrapper">
@@ -499,7 +511,8 @@ class JAFVoltageRegulatorCard extends HTMLElement {
         graduations: this.querySelector('.graduations'),
         value_text_min: this.querySelector('.value-text-min'),
         value_text_max: this.querySelector('.value-text-max'),
-        semiCircle: this.querySelector('.semi-circle')
+        semiCircle: this.querySelector('.semi-circle'),
+        resetCountdown: this.querySelector('.reset-countdown')
       };
     }
   
@@ -577,15 +590,52 @@ class JAFVoltageRegulatorCard extends HTMLElement {
       });
     }
 
-    _updateOverlay() {
+    _updateOverlay(resetState) {
       const overlay = this.querySelector('.reset-overlay');
       if (!overlay) return;
-    
+
       if (this._resetInProgress) {
         overlay.style.display = 'flex';
-        //this._setNeutralValues();
+        this._setNeutralValues();
+        this._startResetCountdown(resetState);
       } else {
         overlay.style.display = 'none';
+        this._stopResetCountdown();
+      }
+    }
+
+    _startResetCountdown(resetState) {
+      // Already counting down for this reset — don't restart the interval
+      // on every hass update.
+      if (this._resetCountdownInterval) return;
+
+      const attrs = (resetState && resetState.attributes) || {};
+      const startedAt = attrs.started_at;
+      const cooldown = attrs.cooldown_seconds;
+
+      const tick = () => {
+        let remaining = null;
+        if (typeof startedAt === 'number' && typeof cooldown === 'number') {
+          const elapsed = (Date.now() / 1000) - startedAt;
+          remaining = Math.max(0, Math.ceil(cooldown - elapsed));
+        }
+        if (this._elements.resetCountdown) {
+          this._elements.resetCountdown.textContent =
+            remaining !== null ? `${remaining}s` : '';
+        }
+      };
+
+      tick();
+      this._resetCountdownInterval = setInterval(tick, 250);
+    }
+
+    _stopResetCountdown() {
+      if (this._resetCountdownInterval) {
+        clearInterval(this._resetCountdownInterval);
+        this._resetCountdownInterval = null;
+      }
+      if (this._elements.resetCountdown) {
+        this._elements.resetCountdown.textContent = '';
       }
     }
 
@@ -633,8 +683,8 @@ class JAFVoltageRegulatorCard extends HTMLElement {
 
       const resetState = this._hass.states['binary_sensor.jaf_reset_in_progress'];
       this._resetInProgress = resetState && resetState.state === 'on';
-    
-      this._updateOverlay();
+
+      this._updateOverlay(resetState);
       //if(!this._resetInProgress && (this._lastTemp === "-" || this._lastGearVal === "-")){
       //  this._lastTemp = 0;
       //  this._lastGearVal = 0;

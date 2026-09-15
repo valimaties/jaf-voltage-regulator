@@ -51,13 +51,8 @@ class ResetButton(ButtonEntity):
     async def async_press(self):
         """Handle the button press: send reset command."""
         _LOGGER.info("Reset command sent to device. Please wait...")
-        
-        self._hub._reset_in_progress = True
-        self.hass.states.async_set(
-            "binary_sensor.jaf_reset_in_progress",
-            "on",
-            {"friendly_name": "Reset in progress"}
-        )
+
+        await self._hub.async_begin_reset()
 
         result = await self._hub.write_register(REG_RESET, REG_RESET_VALUE)
 
