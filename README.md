@@ -1,12 +1,12 @@
 # JAF Voltage Regulator
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![GitHub release](https://img.shields.io/github/v/release/valimaties/hass-jaf-voltage-regulator?include_prereleases)](https://github.com/valimaties/hass-jaf-voltage-regulator/releases)
-[![License: GPLv3](https://img.shields.io/github/license/valimaties/hass-jaf-voltage-regulator)](LICENSE)
+[![GitHub release](https://img.shields.io/github/v/release/valimaties/jaf-voltage-regulator?include_prereleases)](https://github.com/valimaties/jaf-voltage-regulator/releases)
+[![License: GPLv3](https://img.shields.io/github/license/valimaties/jaf-voltage-regulator)](LICENSE)
 
 <img width="180" alt="JAF22014" src="images/jaf22014.png" />
 
-A Home Assistant custom integration for the **JAF22014** temperature-controlled AC voltage regulator, communicating over **Modbus** (RS485 serial, or TCP via an RS485-to-network converter). Pairs with a companion Lovelace card: [hass-jaf-voltage-regulator-card](https://github.com/valimaties/hass-jaf-voltage-regulator-card).
+A Home Assistant custom integration for the **JAF22014** temperature-controlled AC voltage regulator, communicating over **Modbus** (RS485 serial, or TCP via an RS485-to-network converter). Pairs with a companion Lovelace card: [jaf-voltage-regulator-card](https://github.com/valimaties/jaf-voltage-regulator-card).
 
 ## Table of contents
 
@@ -24,7 +24,7 @@ A Home Assistant custom integration for the **JAF22014** temperature-controlled 
 - TCP or native RS485 serial connection
 - Full read/write control from Home Assistant: temperature thresholds, output calibration, work mode, temperature control logic, manual output override, Modbus address
 - Configurable entity display language (English / Romanian / follows Home Assistant's system language)
-- Companion [Lovelace card](https://github.com/valimaties/hass-jaf-voltage-regulator-card) that auto-arranges to the available space
+- Companion [Lovelace card](https://github.com/valimaties/jaf-voltage-regulator-card) that auto-arranges to the available space
 
 ## Hardware used
 
@@ -45,7 +45,7 @@ Note: the controls are HA entities, Gauge Card Pro, and custom animated fan butt
 
 1. In Home Assistant, open **HACS**.
 2. Click the ⋮ menu (top right) → **Custom repositories**.
-3. Add `https://github.com/valimaties/hass-jaf-voltage-regulator`, category **Integration**.
+3. Add `https://github.com/valimaties/jaf-voltage-regulator`, category **Integration**.
 4. Find **JAF Voltage Regulator** in HACS and install it.
 5. Restart Home Assistant.
 
@@ -97,7 +97,7 @@ The Sensor entities give you read-only history/graphing. The matching Number/Sel
 
 ## Lovelace card
 
-The companion card now lives in its own repository: **[hass-jaf-voltage-regulator-card](https://github.com/valimaties/hass-jaf-voltage-regulator-card)** — see that repo's README for installation (HACS or manual) and the full configuration reference. It auto-arranges based on the available screen or parent size:
+The companion card now lives in its own repository: **[jaf-voltage-regulator-card](https://github.com/valimaties/jaf-voltage-regulator-card)** — see that repo's README for installation (HACS or manual) and the full configuration reference. It auto-arranges based on the available screen or parent size:
 
 ![Autosize demo](https://github.com/user-attachments/assets/84008d6b-c58a-4dd9-915a-31084b81f384)
 

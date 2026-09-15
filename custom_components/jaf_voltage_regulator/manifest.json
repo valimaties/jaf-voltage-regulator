@@ -2,7 +2,7 @@
     "name": "JAF Voltage Regulator",
     "version": "1.0.0",
     "domain": "jaf_voltage_regulator",
-    "documentation": "https://github.com/valimaties/hass-jaf-voltage-regulator",
+    "documentation": "https://github.com/valimaties/jaf-voltage-regulator",
     "codeowners": ["@valimaties"],
     "requirements": ["pymodbus>=3.0.0","pyserial>=3.5"],
     "iot_class": "local_polling",
