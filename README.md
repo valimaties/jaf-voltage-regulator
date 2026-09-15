@@ -56,23 +56,25 @@ Copy `custom_components/jaf_voltage_regulator` into your Home Assistant `config/
 
 ## Entities
 
-| Platform | Entity | Access | Notes |
-|---|---|---|---|
-| Sensor | Current Temperature | Read | |
-| Sensor + Number | Temperature Low Limit | Read/Write | |
-| Sensor + Number | Temperature High Limit | Read/Write | |
-| Sensor + Number | Output Low Limit | Read/Write | Minimum output gear (%) |
-| Sensor + Select | Output Calibration | Read/Write | 0 / 10 / 15 / 20 |
-| Sensor + Select | Work Mode | Read/Write | Shutdown / Continuous |
-| Sensor + Select | Temperature Control Logic | Read/Write | Direct / Inverse |
-| Sensor + Number | Modbus Address | Read/Write | Changing it updates the live connection |
-| Sensor | Output Gear | Read | Live output percentage |
-| Number | Manual Output Gear | Write | Forces a fixed output, overriding temperature control |
-| Button | Resume Temperature Control | Write | Exits manual override |
-| Button | Reset | Write | Restarts the device |
-| Sensor + Switch | Power Control | Read/Write | v2.0 firmware only |
+| Platform | Entity | Access | Description | Notes |
+|---|---|---|---|---|
+| Sensor | Current Temperature | Read | Live reading from the NTC probe. | Range -9–99 °C, ±1 °C accuracy. |
+| Sensor + Number | Temperature Low Limit | Read/Write | Lower bound of the temperature-to-output curve. Below it (minus ~2 °C hysteresis), the regulator either cuts output to 0V or holds the minimum output, depending on Work Mode. | 1–99 °C, default 30 °C. Must stay below the High Limit. |
+| Sensor + Number | Temperature High Limit | Read/Write | Upper bound of the curve. At/above it, output reaches full input voltage (Direct logic) or the minimum output (Inverse logic). | 1–99 °C, default 50 °C. Must be greater than the Low Limit. |
+| Sensor + Number | Output Low Limit | Read/Write | Minimum effective output gear — the starting point of the ramp, and (in Continuous work mode) the floor the output never drops below. | 20–80%, default 55 (≈180V at 220V input). Lower values widen the regulation range; higher values narrow it. |
+| Sensor + Select | Output Calibration | Read/Write | Fine-tunes the SCR's AC zero-crossing detection, which load or grid characteristics can throw off enough to cause poor regulation. | Only change it if regulation misbehaves. 0 / 10 / 15 / 20, default 10. |
+| Sensor + Select | Work Mode | Read/Write | What happens outside the Low–High band: **Shutdown** cuts output to 0V; **Continuous** instead holds the Output Low Limit, keeping the load powered. | |
+| Sensor + Select | Temperature Control Logic | Read/Write | **Direct**: higher temperature → higher output (fan/cooling use). **Inverse**: higher temperature → lower output (heater use). | |
+| Sensor + Number | Modbus Address | Read/Write | RS485/Modbus-RTU slave address. | 1–254, default 1. Changing it updates the live connection immediately. |
+| Sensor | Output Gear | Read | Live output percentage the regulator is currently applying, whether driven by temperature control or by a manual override. | |
+| Number | Manual Output Gear | Write | Forces a fixed output percentage, bypassing temperature control entirely. | Not persisted — a device reset reverts to temperature control. |
+| Button | Resume Temperature Control | Write | Cancels a manual override and hands control back to the temperature curve. | |
+| Button | Reset | Write | Fully restarts the device. | The device briefly drops off the bus while rebooting. |
+| Sensor + Switch | Power Control | Read/Write | One-click power on/off. | v2.0 firmware only. State survives power loss — the device resumes its last on/off state after a restart. |
 
 The Sensor entities give you read-only history/graphing. The matching Number/Select/Switch entities let you change the same values directly from a dashboard, without opening **Configure**.
+
+Full register-level details (Modbus map, wiring, front-panel button behavior) are in the manufacturer's manual: [JAF22014 User Manual v2.00 (PDF)](docs/JAF22014-UserManual-v2.00.pdf).
 
 ## Lovelace card
 
