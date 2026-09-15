@@ -251,44 +251,53 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
     async def write_register(self, register, value):
         """Write to a single register"""
         async with self._lock:
+            old_retries = None
             try:
                 if register == REG_POWER_CONTROL and self.version == "v1.0":
                     _LOGGER.warning("Attempted to write to power control on v1.0 device")
                     return False
 
+                if register == REG_RESET and not self.client.connected:
+                    _LOGGER.warning("Cannot send reset command: not connected to device")
+                    return False
+
                 _LOGGER.debug("Writing to register %d: %s", register, value)
-                _LOGGER.debug("pymodbus version: %s", pymodbus.__version__)
-                
-                if not self.client:
-                    await self._create_client()
-                
-                # dacă e REG_RESET => setează retries=0
+
+                # REG_RESET makes the device reboot immediately, so it often
+                # drops off the line before it can acknowledge the write —
+                # there's no point waiting for a response that isn't coming.
                 if register == REG_RESET:
-                    _LOGGER.info("Writing REG_RESET without retries")
                     old_retries = getattr(self.client, 'retries', None)
                     if old_retries is not None:
                         self.client.retries = 0
 
-                # Use version-appropriate parameter name
-                if pymodbus.__version__.startswith('2'):
-                    response = await self.hass.async_add_executor_job(
-                        lambda: self.client.write_register(
+                try:
+                    # Use version-appropriate parameter name
+                    if pymodbus.__version__.startswith('2'):
+                        response = await self.hass.async_add_executor_job(
+                            lambda: self.client.write_register(
+                                address=register,
+                                value=value,
+                                unit=self.device_id
+                            )
+                        )
+                    else:
+                        response = await self.client.write_register(
                             address=register,
                             value=value,
-                            unit=self.device_id
+                            device_id=self.device_id
                         )
-                    )
-                else:
-                    response = await self.client.write_register(
-                        address=register,
-                        value=value,
-                        device_id=self.device_id
-                    )
-                
-                # restaurează retries dacă l-ai modificat
-                if register == REG_RESET and old_retries is not None:
-                    self.client.retries = old_retries
-                
+                except Exception as e:
+                    if register == REG_RESET:
+                        # No response is the expected outcome here: the
+                        # write reached the device and it rebooted before
+                        # it could ack.
+                        _LOGGER.info(
+                            "No response to reset command (device is rebooting): %s", str(e)
+                        )
+                        return True
+                    raise
+
                 if not response.isError():
                     # Update local state immediately
                     if register < (REGISTER_COUNT_V1 if self.version == "v1.0" else REGISTER_COUNT_V2) :
@@ -299,6 +308,9 @@ class JAFVoltageRegulatorCoordinator(DataUpdateCoordinator):
             except Exception as e:
                 _LOGGER.error("Write failed: %s", str(e))
                 return False
+            finally:
+                if register == REG_RESET and old_retries is not None:
+                    self.client.retries = old_retries
 
     async def async_set_modbus_address(self, new_address: int) -> bool:
         """Change the device's Modbus slave address and keep talking to it.
