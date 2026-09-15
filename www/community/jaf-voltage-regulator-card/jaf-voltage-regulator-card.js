@@ -341,6 +341,55 @@ class JAFVoltageRegulatorCard extends HTMLElement {
             text-align: center;
             animation: pulse 2s infinite;
           }
+
+          .confirm-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+          }
+          .confirm-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            padding: 0 16px;
+            text-align: center;
+          }
+          .confirm-text {
+            color: #fff;
+            font-size: 1.1rem;
+          }
+          .confirm-actions {
+            display: flex;
+            gap: 12px;
+          }
+          .confirm-actions button {
+            border: none;
+            border-radius: 6px;
+            padding: 8px 20px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+          }
+          .confirm-ok {
+            background: rgba(76, 175, 80, 0.9);
+            color: #fff;
+          }
+          .confirm-ok:hover {
+            background: rgb(76, 175, 80);
+          }
+          .confirm-cancel {
+            background: rgba(120, 120, 120, 0.5);
+            color: #fff;
+          }
+          .confirm-cancel:hover {
+            background: rgba(120, 120, 120, 0.8);
+          }
           .value-text-min,
           .value-text-max {
             position: absolute;
@@ -380,6 +429,15 @@ class JAFVoltageRegulatorCard extends HTMLElement {
           <div class="reset-overlay">
             <div class="reset-text">
               <span>Device is restarting…</span>
+            </div>
+          </div>
+          <div class="confirm-overlay">
+            <div class="confirm-box">
+              <div class="confirm-text">Are you sure you want to restart the device?</div>
+              <div class="confirm-actions">
+                <button class="confirm-cancel" type="button">Cancel</button>
+                <button class="confirm-ok" type="button">OK</button>
+              </div>
             </div>
           </div>
           <div class="gauge-wrapper">
@@ -509,7 +567,10 @@ class JAFVoltageRegulatorCard extends HTMLElement {
         graduations: this.querySelector('.graduations'),
         value_text_min: this.querySelector('.value-text-min'),
         value_text_max: this.querySelector('.value-text-max'),
-        semiCircle: this.querySelector('.semi-circle')
+        semiCircle: this.querySelector('.semi-circle'),
+        confirmOverlay: this.querySelector('.confirm-overlay'),
+        confirmOk: this.querySelector('.confirm-ok'),
+        confirmCancel: this.querySelector('.confirm-cancel')
       };
     }
   
@@ -548,10 +609,31 @@ class JAFVoltageRegulatorCard extends HTMLElement {
       const restartBtn = this.querySelector('#restartButton');
       if (restartBtn) {
         restartBtn.addEventListener('click', () => {
-          if (confirm("Are you sure you want to restart the device?")) {
-            this._sendResetCommand();
-          }
+          this._showResetConfirm();
         });
+      }
+      if (this._elements.confirmOk) {
+        this._elements.confirmOk.addEventListener('click', () => {
+          this._hideResetConfirm();
+          this._sendResetCommand();
+        });
+      }
+      if (this._elements.confirmCancel) {
+        this._elements.confirmCancel.addEventListener('click', () => {
+          this._hideResetConfirm();
+        });
+      }
+    }
+
+    _showResetConfirm() {
+      if (this._elements.confirmOverlay) {
+        this._elements.confirmOverlay.style.display = 'flex';
+      }
+    }
+
+    _hideResetConfirm() {
+      if (this._elements.confirmOverlay) {
+        this._elements.confirmOverlay.style.display = 'none';
       }
     }
 
