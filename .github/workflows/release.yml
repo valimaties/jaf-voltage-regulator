@@ -18,7 +18,25 @@ jobs:
           if [ "v$v" != "${GITHUB_REF_NAME}" ]; then
             echo "Tag ${GITHUB_REF_NAME} does not match manifest version v$v"; exit 1
           fi
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            index($0, "## [" v "]") == 1 { found=1; next }
+            found && index($0, "## [") == 1 { exit }
+            found { print }
+          ' CHANGELOG.md > release_notes.md
+          if [ ! -s release_notes.md ]; then
+            echo "No CHANGELOG.md section found for $version"; exit 1
+          fi
+          {
+            echo
+            echo "---"
+            echo "**Install:** add \`https://github.com/${GITHUB_REPOSITORY}\` to HACS as a custom repository (category *Integration*), then restart Home Assistant."
+            echo
+            echo "**Full changelog:** https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md"
+          } >> release_notes.md
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" --generate-notes --title "${GITHUB_REF_NAME}"
+        run: gh release create "${GITHUB_REF_NAME}" --title "JAF Voltage Regulator ${GITHUB_REF_NAME}" --notes-file release_notes.md
