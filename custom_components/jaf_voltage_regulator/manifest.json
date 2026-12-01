@@ -1,6 +1,7 @@
 {
   "domain": "jaf_voltage_regulator",
   "name": "JAF Voltage Regulator",
+  "categories": ["energy"],
   "codeowners": ["@valimaties"],
   "config_flow": true,
   "documentation": "https://github.com/valimaties/jaf-voltage-regulator",
