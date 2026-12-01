@@ -1,22 +1,11 @@
 {
-    "name": "JAF Voltage Regulator",
-    "version": "1.0.0",
-    "domain": "jaf_voltage_regulator",
-    "documentation": "https://github.com/valimaties/jaf-voltage-regulator",
-    "codeowners": ["@valimaties"],
-    "requirements": ["pymodbus>=3.0.0","pyserial>=3.5"],
-    "iot_class": "local_polling",
-    "config_flow": true,
-    "translations": [
-        {
-            "language": "en",
-            "name": "English",
-            "path": "translations/en.json"
-        },
-        {
-            "language": "ro",
-            "name": "Romanian",
-            "path": "translations/ro.json"
-        }
-    ]
+  "domain": "jaf_voltage_regulator",
+  "name": "JAF Voltage Regulator",
+  "codeowners": ["@valimaties"],
+  "config_flow": true,
+  "documentation": "https://github.com/valimaties/jaf-voltage-regulator",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/valimaties/jaf-voltage-regulator/issues",
+  "requirements": ["pymodbus>=3.0.0", "pyserial>=3.5"],
+  "version": "1.0.1"
 }
