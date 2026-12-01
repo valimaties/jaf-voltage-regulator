@@ -1,176 +1,156 @@
 {
-    "entity": {
-        "sensor": {
-            "current_temp": {
-                "name": "Current Temperature"
-            },
-            "temp_low_limit": {
-                "name": "Temperature Low Limit"
-            },
-            "temp_high_limit": {
-                "name": "Temperature High Limit"
-            },
-            "modbus_address": {
-                "name": "Modbus Address"
-            },
-            "work_mode": {
-                "name": "Work Mode"
-            },
-            "output_low_limit": {
-                "name": "Output Low Limit"
-            },
-            "temp_control_logic": {
-                "name": "Temperature Control Logic"
-            },
-            "output_calibration": {
-                "name": "Output Calibration"
-            },
-            "output_gear": {
-                "name": "Output Gear"
-            },
-            "power_control": {
-                "name": "Power Control"
-            },
-            "reset":{
-                "name": "Restart device"
-            }
-        },
-        "number": {
-            "temp_low_limit": {
-                "name": "Temperature Low Limit"
-            },
-            "temp_high_limit": {
-                "name": "Temperature High Limit"
-            },
-            "output_low_limit": {
-                "name": "Output Low Limit"
-            },
-            "modbus_address": {
-                "name": "Modbus Address"
-            },
-            "manual_output_gear": {
-                "name": "Manual Output Gear"
-            }
-        },
-        "select": {
-            "work_mode": {
-                "name": "Work Mode"
-            },
-            "temp_control_logic": {
-                "name": "Temperature Control Logic"
-            },
-            "output_calibration": {
-                "name": "Output Calibration"
-            }
-        },
-        "button": {
-            "reset": {
-                "name": "Reset"
-            },
-            "resume_temperature_control": {
-                "name": "Resume Temperature Control"
-            }
-        },
-        "switch": {
-            "power_control": {
-                "name": "Power Control"
-            }
-        }
+  "entity": {
+    "sensor": {
+      "current_temp": {
+        "name": "Current Temperature"
+      },
+      "temp_low_limit": {
+        "name": "Temperature Low Limit"
+      },
+      "temp_high_limit": {
+        "name": "Temperature High Limit"
+      },
+      "modbus_address": {
+        "name": "Modbus Address"
+      },
+      "work_mode": {
+        "name": "Work Mode"
+      },
+      "output_low_limit": {
+        "name": "Output Low Limit"
+      },
+      "temp_control_logic": {
+        "name": "Temperature Control Logic"
+      },
+      "output_calibration": {
+        "name": "Output Calibration"
+      },
+      "output_gear": {
+        "name": "Output Gear"
+      },
+      "power_control": {
+        "name": "Power Control"
+      },
+      "reset": {
+        "name": "Restart device"
+      }
     },
-    "state": {
-        "work_mode": {
-            "0": "Shutdown",
-            "1": "Continuous"
-        },
-        "temp_control_logic": {
-            "0": "Direct",
-            "1": "Inverse"
-        },
-        "power_control": {
-            "0": "Off",
-            "1": "On"
-        },
-        "output_calibration": {
-            "0": "0%",
-            "10": "10%",
-            "15": "15%",
-            "20": "20%"
-        }
+    "number": {
+      "temp_low_limit": {
+        "name": "Temperature Low Limit"
+      },
+      "temp_high_limit": {
+        "name": "Temperature High Limit"
+      },
+      "output_low_limit": {
+        "name": "Output Low Limit"
+      },
+      "modbus_address": {
+        "name": "Modbus Address"
+      },
+      "manual_output_gear": {
+        "name": "Manual Output Gear"
+      }
     },
-    "config": {
-        "step": {
-            "user": {
-                "title": "Configure JAF Voltage Regulator",
-                "description": "Select connection type",
-                "data": {
-                    "connection_type": "Connection Type"
-                }
-            },
-            "connection_details": {
-                "title": "Connection Details",
-                "description": "Enter connection parameters",
-                "data": {
-                    "host": "Host/IP Address (TCP)",
-                    "port": "Port (TCP) or Device Path (Serial)",
-                    "slave_id": "Modbus Slave ID",
-                    "version": "Device Version",
-                    "baudrate": "Baud Rate (Serial)",
-                    "bytesize": "Byte Size (Serial)",
-                    "parity": "Parity (Serial)",
-                    "stopbits": "Stop Bits (Serial)"
-                }
-            },
-            "reconfigure": {
-                "title": "Reconfigure JAF Voltage Regulator",
-                "description": "Select connection type",
-                "data": {
-                    "connection_type": "Connection Type"
-                }
-            },
-            "reconfigure_details": {
-                "title": "Update Connection Details",
-                "description": "Update the connection parameters (e.g. after the device's IP or port changed)",
-                "data": {
-                    "host": "Host/IP Address (TCP)",
-                    "port": "Port (TCP) or Device Path (Serial)",
-                    "slave_id": "Modbus Slave ID",
-                    "version": "Device Version",
-                    "baudrate": "Baud Rate (Serial)",
-                    "bytesize": "Byte Size (Serial)",
-                    "parity": "Parity (Serial)",
-                    "stopbits": "Stop Bits (Serial)"
-                }
-            }
-        },
-        "abort": {
-            "already_configured": "Device is already configured",
-            "reconfigure_successful": "Connection details updated successfully"
-        },
-        "error": {
-            "cannot_connect": "Failed to connect to device",
-            "invalid_auth": "Invalid authentication",
-            "unknown": "Unexpected error"
-        }
+    "select": {
+      "work_mode": {
+        "name": "Work Mode"
+      },
+      "temp_control_logic": {
+        "name": "Temperature Control Logic"
+      },
+      "output_calibration": {
+        "name": "Output Calibration"
+      }
     },
-    "options": {
-        "step": {
-            "init": {
-                "title": "Configure integration parameters",
-                "data": {
-                    "scan_interval": "Scan interval (sec)",
-                    "temp_low_limit": "Temperature - Low limit",
-                    "temp_high_limit": "Temperature - high limit",
-                    "output_low_limit": "Output Gear - Low limit",
-                    "output_calibration": "Output calibration",
-                    "work_mode": "Work mode",
-                    "temp_control_logic" : "Temperature control logic",
-                    "work_mode_continuous": "Continuous",
-                    "work_mode_shutdown": "Shutdown",
-                    "temp_control_logic_direct" : "Direct",
-                    "temp_control_logic_direct_inverse" : "Inverse",
-                    "language": "Entity display language"
-                }
-            }
-        }
+    "button": {
+      "reset": {
+        "name": "Reset"
+      },
+      "resume_temperature_control": {
+        "name": "Resume Temperature Control"
+      }
+    },
+    "switch": {
+      "power_control": {
+        "name": "Power Control"
+      }
     }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure JAF Voltage Regulator",
+        "description": "Select connection type",
+        "data": {
+          "connection_type": "Connection Type"
+        }
+      },
+      "connection_details": {
+        "title": "Connection Details",
+        "description": "Enter connection parameters",
+        "data": {
+          "host": "Host/IP Address (TCP)",
+          "port": "Port (TCP) or Device Path (Serial)",
+          "slave_id": "Modbus Slave ID",
+          "version": "Device Version",
+          "baudrate": "Baud Rate (Serial)",
+          "bytesize": "Byte Size (Serial)",
+          "parity": "Parity (Serial)",
+          "stopbits": "Stop Bits (Serial)"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure JAF Voltage Regulator",
+        "description": "Select connection type",
+        "data": {
+          "connection_type": "Connection Type"
+        }
+      },
+      "reconfigure_details": {
+        "title": "Update Connection Details",
+        "description": "Update the connection parameters (e.g. after the device's IP or port changed)",
+        "data": {
+          "host": "Host/IP Address (TCP)",
+          "port": "Port (TCP) or Device Path (Serial)",
+          "slave_id": "Modbus Slave ID",
+          "version": "Device Version",
+          "baudrate": "Baud Rate (Serial)",
+          "bytesize": "Byte Size (Serial)",
+          "parity": "Parity (Serial)",
+          "stopbits": "Stop Bits (Serial)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Device is already configured",
+      "reconfigure_successful": "Connection details updated successfully"
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to device",
+      "invalid_auth": "Invalid authentication",
+      "unknown": "Unexpected error"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure integration parameters",
+        "data": {
+          "scan_interval": "Scan interval (sec)",
+          "temp_low_limit": "Temperature - Low limit",
+          "temp_high_limit": "Temperature - high limit",
+          "output_low_limit": "Output Gear - Low limit",
+          "output_calibration": "Output calibration",
+          "work_mode": "Work mode",
+          "temp_control_logic": "Temperature control logic",
+          "work_mode_continuous": "Continuous",
+          "work_mode_shutdown": "Shutdown",
+          "temp_control_logic_direct": "Direct",
+          "temp_control_logic_direct_inverse": "Inverse",
+          "language": "Entity display language"
+        }
+      }
+    }
+  }
 }

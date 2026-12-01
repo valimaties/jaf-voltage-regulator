@@ -1,0 +1,20 @@
+{
+  "work_mode": {
+    "0": "Shutdown",
+    "1": "Continuous"
+  },
+  "temp_control_logic": {
+    "0": "Direct",
+    "1": "Inverse"
+  },
+  "power_control": {
+    "0": "Off",
+    "1": "On"
+  },
+  "output_calibration": {
+    "0": "0%",
+    "10": "10%",
+    "15": "15%",
+    "20": "20%"
+  }
+}

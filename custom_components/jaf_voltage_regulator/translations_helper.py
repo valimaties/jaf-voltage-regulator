@@ -20,15 +20,22 @@ from .const import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
 _LOGGER = logging.getLogger(__name__)
 
 _TRANSLATIONS_DIR = Path(__file__).parent / "translations"
+# State labels live outside translations/ because Home Assistant's hassfest
+# only allows its own schema inside translations/*.json.
+_STATE_LABELS_DIR = Path(__file__).parent / "state_labels"
 _FALLBACK_LANGUAGE = "en"
 
 
 @lru_cache(maxsize=None)
 def _load_language_file(language: str) -> dict:
     path = _TRANSLATIONS_DIR / f"{language}.json"
+    state_path = _STATE_LABELS_DIR / f"{language}.json"
     try:
         with open(path, encoding="utf-8") as f:
-            return json.load(f)
+            data = json.load(f)
+        with open(state_path, encoding="utf-8") as f:
+            data["state"] = json.load(f)
+        return data
     except (OSError, json.JSONDecodeError) as e:
         _LOGGER.warning("Could not load bundled translations for '%s': %s", language, e)
         return {}
@@ -63,7 +70,7 @@ def get_entity_name(language: str, platform: str, key: str) -> str | None:
 
 
 def get_state_label(language: str, key: str, value) -> str | None:
-    """Look up state.<key>.<value> from translations/<language>.json."""
+    """Look up state.<key>.<value> from state_labels/<language>.json."""
     data = _load_language_file(language)
     try:
         return data["state"][key][str(value)]
