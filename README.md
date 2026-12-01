@@ -1,22 +1,36 @@
+<div align="center">
+
+<img width="160" alt="JAF22014" src="images/jaf22014.png" />
+
 # JAF Voltage Regulator
+
+**Home Assistant integration for the JAF22014 temperature-controlled AC voltage regulator**
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![GitHub release](https://img.shields.io/github/v/release/valimaties/jaf-voltage-regulator?include_prereleases)](https://github.com/valimaties/jaf-voltage-regulator/releases)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.1%2B-18BCF2.svg)](https://www.home-assistant.io/)
+[![IoT class](https://img.shields.io/badge/IoT%20class-local%20polling-green.svg)](#how-it-works)
 [![License: GPLv3](https://img.shields.io/github/license/valimaties/jaf-voltage-regulator)](LICENSE)
 
-<img width="180" alt="JAF22014" src="images/jaf22014.png" />
+</div>
 
-A Home Assistant custom integration for the **JAF22014** temperature-controlled AC voltage regulator, communicating over **Modbus** (RS485 serial, or TCP via an RS485-to-network converter). Pairs with a companion Lovelace card: [jaf-voltage-regulator-card](https://github.com/valimaties/jaf-voltage-regulator-card).
+Control and monitor a **JAF22014** regulator from Home Assistant over **Modbus-RTU** — through a native RS485 serial adapter, or over TCP via an RS485-to-network converter. Everything runs locally: no cloud, no account.
+
+Pairs with the companion Lovelace card: [jaf-voltage-regulator-card](https://github.com/valimaties/jaf-voltage-regulator-card).
 
 ## Table of contents
 
 - [Features](#features)
+- [How it works](#how-it-works)
 - [Hardware used](#hardware-used)
 - [Installation](#installation)
 - [Adding the device](#adding-the-device)
+- [Configuration](#configuration)
 - [Entities](#entities)
 - [Lovelace card](#lovelace-card)
 - [v1.0 vs v2.0 firmware](#v10-vs-v20-firmware)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
 - [License](#license)
 
 ## Features
@@ -25,6 +39,10 @@ A Home Assistant custom integration for the **JAF22014** temperature-controlled 
 - Full read/write control from Home Assistant: temperature thresholds, output calibration, work mode, temperature control logic, manual output override, Modbus address
 - Configurable entity display language (English / Romanian / follows Home Assistant's system language)
 - Companion [Lovelace card](https://github.com/valimaties/jaf-voltage-regulator-card) that auto-arranges to the available space
+
+## How it works
+
+The integration polls the device locally (**IoT class: local polling**). All registers are read in a single Modbus request per cycle, so the default 1-second polling interval is safe for the bus. Writes (thresholds, mode, manual output, reset) are sent immediately and the connection is re-established automatically if the device drops off the bus, for example during a reset.
 
 ## Hardware used
 
@@ -53,6 +71,20 @@ Copy `custom_components/jaf_voltage_regulator` into your Home Assistant `config/
 1. Select the connection type — TCP (via an RS485-to-network converter) or native RS485 serial.
 2. Enter the connection details (host/port, or serial device and parameters).
 3. Configure the device parameters (temperature thresholds, output calibration, work mode, etc.) — these can also be changed later from the integration's **Configure** page, or directly from entities on your dashboard.
+
+## Configuration
+
+| Option | Default | Notes |
+|---|---|---|
+| Connection type | TCP | TCP (RS485-to-network converter) or native RS485 serial. |
+| Host / Port (TCP) | — / `502` | IP address and port of the converter. |
+| Serial device (serial) | — | e.g. `/dev/ttyUSB0` or `COM3`. |
+| Baud rate / Data bits / Parity / Stop bits | `9600` / `8` / `N` / `1` | Must match the regulator's serial settings. |
+| Modbus slave address | `1` | 1–254. |
+| Polling interval | `1` s | Adjustable from **Configure**. |
+| Entity language | Auto | English, Romanian, or follow Home Assistant's system language. |
+
+Device parameters and these options can be changed at any time from the integration's **Configure** page. Saving reloads the integration.
 
 ## Entities
 
@@ -86,6 +118,27 @@ You can also build a dashboard with plain Home Assistant entities instead, witho
 
 JAF22014 v2.0 firmware adds a one-click on/off register (**Power Control**), not present on v1.0 devices. This integration exposes it automatically when a v2.0 device is selected during setup. It was implemented against the manufacturer's documentation; the author's own unit is v1.0, so this has not been verified on real v2.0 hardware yet.
 
+## Troubleshooting
+
+- **Device unavailable / setup fails** — check the converter's IP and port, and that its UART settings match the regulator (default 9600 8N1). Only one Modbus master should talk to the device at a time.
+- **Values stop updating after a reset** — the device is briefly offline while it reboots; the integration reconnects on its own.
+- **Regulation behaves oddly** — try a different **Output Calibration** value (0 / 10 / 15 / 20); see the [manual](docs/JAF22014-UserManual-v2.00.pdf).
+- **Debug logs** — add the following to `configuration.yaml`, restart, and attach the log when opening an issue:
+
+```yaml
+logger:
+  logs:
+    custom_components.jaf_voltage_regulator: debug
+```
+
+## Contributing
+
+Issues and pull requests are welcome at [github.com/valimaties/jaf-voltage-regulator](https://github.com/valimaties/jaf-voltage-regulator/issues). Reports from owners of **v2.0 firmware** units are especially useful, since that path is not yet verified on real hardware.
+
 ## License
 
 This project is licensed under the [GNU General Public License v3.0](LICENSE).
+
+---
+
+*This is an independent community project and is not affiliated with or endorsed by the manufacturer of the JAF22014.*

@@ -1,7 +1,7 @@
 import logging
 
 from homeassistant.components.button import ButtonEntity
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import DOMAIN, REG_RESET, REG_RESET_VALUE
 from .translations_helper import apply_entity_name, object_id_key

@@ -1,5 +1,5 @@
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceInfo
 
 from .const import REG_POWER_CONTROL, POWER_ON, POWER_OFF, DOMAIN
 from .coordinator import JAFVoltageRegulatorCoordinator
